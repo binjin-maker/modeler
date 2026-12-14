@@ -1,4 +1,4 @@
-// Tiny markdown renderer for the in-app guide (headings, lists, tables, code, bold/italic, links, kbd).
+
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const slug = (s) => "h-" + s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

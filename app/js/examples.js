@@ -1,4 +1,4 @@
-// Example projects, built from plain feature lists.
+
 let n = 0;
 const id = () => "ex" + (++n).toString(36) + Math.random().toString(36).slice(2, 5);
 const F = (type, name, params) => ({ id: id(), type, name, params });

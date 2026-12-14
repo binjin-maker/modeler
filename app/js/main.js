@@ -31,19 +31,19 @@ const blank = () => ({ version: 1, name: "Untitled", units: "mm", material: "PLA
 
 const S = {
   project: blank(),
-  selected: null, // feature id
-  part: null, // selected part id
-  editing: null, // sketch id being edited
+  selected: null,
+  part: null,
+  editing: null,
   tool: "select",
-  draft: [], // clicked points while drawing
+  draft: [],
   cursor: null, snap: null,
-  sel: [], // selected shape ids in sketch
+  sel: [],
   holeMode: false,
   snapOn: true,
   gridSize: 1,
   polySides: 6,
   showResult: false,
-  measure: null, // {picks:[]}
+  measure: null,
   section: null,
   build: { bodies: [], status: {}, ms: 0 },
   localErr: {},
@@ -60,7 +60,6 @@ function loadSettings() {
 }
 function saveSettings() { localStorage.setItem("dm.settings", JSON.stringify(S.settings)); }
 
-// ---------- history ----------
 const hist = { stack: [], idx: -1, timer: 0 };
 function snapshot() { return JSON.stringify(S.project); }
 function commit(immediate) {
@@ -101,7 +100,6 @@ function afterRestore() {
 let asTimer = 0;
 function autosaveSoon() { clearTimeout(asTimer); asTimer = setTimeout(() => io.autosave({ project: S.project, savedName: S.savedName }), 600); }
 
-// ---------- helpers ----------
 const feat = (id) => S.project.features.find((f) => f.id === id);
 const fIndex = (id) => S.project.features.findIndex((f) => f.id === id);
 const activeCount = () => (S.project.rollback == null ? S.project.features.length : S.project.rollback + 1);
@@ -130,7 +128,6 @@ function nextName(type) {
   return `${base} ${n}`;
 }
 
-// ---------- resolving expressions ----------
 function resolvePlane(p, vs) {
   const off = evalExpr(p.offset ?? 0, vs);
   if (p.planeName === "Face" && p.plane) return { o: p.plane.o.map((v, i) => v + p.plane.n[i] * off), x: p.plane.x, n: p.plane.n };
@@ -163,7 +160,6 @@ function resolvedSketch(f) {
   try { const r = resolveFeature(f, vars()); return r.params; } catch { return null; }
 }
 
-// ---------- worker ----------
 let worker, reqId = 0, pending = new Map(), building = false, queued = false;
 function startWorker() {
   worker = new Worker(new URL("../worker/worker.js", import.meta.url), { type: "module" });
@@ -221,7 +217,6 @@ function sceneSize() {
   return Math.max(s.x, s.y, s.z, 10);
 }
 
-// ---------- features ----------
 function ctxForDefaults() {
   const before = S.project.features.slice(0, activeCount());
   const sketches = before.filter((f) => f.type === "sketch");
@@ -302,7 +297,6 @@ function setParam(f, key, val, opts = {}) {
   else updatePropErrors();
 }
 
-// ---------- sketch editing ----------
 function enterSketch(id) {
   const f = feat(id);
   if (!f) return;
@@ -531,7 +525,6 @@ function renderSketchOverlay() {
   } else if (S.editing) viewer.setLabels([]);
 }
 
-// ---------- picking ----------
 function refreshPicks() {
   const f = S.selected && feat(S.selected);
   const mode = pickModeFor(f);
@@ -577,7 +570,7 @@ function onPick(hit, e) {
     renderProps();
     return;
   }
-  // plain click: select part
+
   S.part = hit ? hit.body : null;
   if (hit) S.selected = null;
   viewer.setSelectedPart(S.part);
@@ -594,7 +587,6 @@ function faceToPlane(hit) {
   return { o, x, n };
 }
 
-// ---------- measure ----------
 function startMeasure() {
   if (S.editing) finishSketch();
   S.measure = { picks: [] };
@@ -648,7 +640,6 @@ function measurePick(hit) {
   renderProps();
 }
 
-// ---------- export ----------
 async function exportAs(fmtName, opts = {}) {
   const ids = opts.ids || S.build.bodies.filter((b) => S.project.parts[b.id]?.visible !== false && !b.error).map((b) => b.id);
   if (!ids.length) return toast("Nothing visible to export", "warn");
@@ -679,7 +670,7 @@ async function exportAs(fmtName, opts = {}) {
     } else toast("Exported " + files.map((f) => f.name).join(", "), "ok");
   } catch (e) { toast("Export failed: " + e.message, "err"); }
 }
-// ---------- project files ----------
+
 async function newProject() {
   if (S.editing) exitSketch(true);
   S.project = blank();
@@ -721,7 +712,6 @@ function loadProject(p, savedName) {
   setTimeout(() => viewer.view("iso"), 50);
 }
 
-// ---------- UI rendering ----------
 function setMode(m) {
   if (m === S.mode) return;
   if (S.editing) finishSketch();
@@ -909,7 +899,6 @@ function renderParts() {
   }
 }
 
-// ---------- properties panel ----------
 function renderProps() {
   const el = $("#props");
   el.innerHTML = "";
@@ -1235,7 +1224,6 @@ function toggleSection() {
   renderRibbon(); renderViewbar();
 }
 
-// ---------- modals ----------
 function modal(title, body, opts = {}) {
   const m = $("#modal");
   m.innerHTML = "";
@@ -1368,7 +1356,6 @@ async function importFile(existing) {
   i.click();
 }
 
-// ---------- toasts ----------
 function toast(text, kind = "", actions) {
   const t = h("div", { class: "toast " + kind }, h("span", {}, text));
   if (actions) for (const a of [].concat(actions)) t.append(h("button", { onclick: () => { a.fn(); t.remove(); } }, a.label));
@@ -1377,7 +1364,6 @@ function toast(text, kind = "", actions) {
   setTimeout(() => t.remove(), actions ? 7600 : 3800);
 }
 
-// ---------- keyboard ----------
 function onKey(e) {
   const tag = document.activeElement?.tagName;
   const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -1428,7 +1414,6 @@ function onKey(e) {
   if (map[k]) { e.preventDefault(); map[k](); }
 }
 
-// ---------- boot ----------
 let viewer;
 async function boot() {
   applyTheme();
@@ -1471,7 +1456,6 @@ async function boot() {
   io.heartbeat();
   io.listenUpdates(onAppUpdate, (st) => { S.updState = st.state; renderTop(); });
 
-  // restore: hot-update stash > autosave
   let restored = false;
   try {
     const stash = JSON.parse(sessionStorage.getItem("dm.stash") || "null");

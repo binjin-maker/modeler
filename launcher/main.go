@@ -1,4 +1,3 @@
-// Velocity launcher: keeps the app in sync with GitHub, serves it locally, opens it in an app window.
 package main
 
 import (
@@ -48,7 +47,7 @@ var (
 	dataDir, docsDir, exportsDir string
 	state                        State
 	stateMu                      sync.Mutex
-	appDir                       atomic.Value // string
+	appDir                       atomic.Value
 	port                         int
 	status                       = &Status{State: "starting"}
 	clients                      = map[chan string]bool{}
@@ -140,7 +139,6 @@ func listen() (net.Listener, int, bool) {
 	return ln, ln.Addr().(*net.TCPAddr).Port, false
 }
 
-// ---------- old-name migration ----------
 func migrate(oldDir, newDir string) string {
 	if dirExists(oldDir) && !dirExists(newDir) {
 		if os.Rename(oldDir, newDir) != nil {
@@ -163,7 +161,6 @@ func renameOldProjects() {
 	}
 }
 
-// ---------- state ----------
 func loadState() {
 	b, err := os.ReadFile(filepath.Join(dataDir, "state.json"))
 	if err == nil {
@@ -181,7 +178,6 @@ func saveState() {
 	}
 }
 
-// ---------- updater ----------
 func updater() {
 	backoff := PollEvery
 	for {
@@ -549,7 +545,6 @@ func shortErr(err error) error {
 	return errors.New(s)
 }
 
-// ---------- lifetime ----------
 func watchdog() {
 	start := time.Now()
 	for {
@@ -571,7 +566,6 @@ func watchdog() {
 	}
 }
 
-// ---------- events ----------
 func broadcast(event, data string) {
 	clientsMu.Lock()
 	defer clientsMu.Unlock()
@@ -584,7 +578,6 @@ func broadcast(event, data string) {
 	}
 }
 
-// ---------- http ----------
 func guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host := r.Host

@@ -1,6 +1,5 @@
-// Casting data: metals/materials and mold processes.
-// pour/melt °C, rho g/cm³, shrink = linear pattern allowance %, vshrink = volumetric liquid→solid shrink %,
-// wall = min reliable wall (mm) {sand, inv(estment), perm(anent-ish molds)}, ratio = sprue:runner:gate
+
+
 export const METALS = {
   fields: { name: "Field's metal (Bi-In-Sn)", melt: 62, pour: 90, rho: 7.88, shrink: 0, vshrink: 0, wall: { sand: 2, inv: 1, perm: 0.6 }, ratio: [1, 2, 2], note: "Non-toxic, melts in hot water. Great for testing molds." },
   bismuth: { name: "Rose's / bismuth alloy", melt: 98, pour: 140, rho: 9.6, shrink: 0, vshrink: -2, wall: { sand: 2, inv: 1, perm: 0.6 }, ratio: [1, 2, 2], note: "Expands slightly on cooling — fills detail very well." },
@@ -17,7 +16,6 @@ export const METALS = {
   resin: { name: "Epoxy / urethane resin", melt: 0, pour: 25, rho: 1.15, shrink: 0.3, vshrink: 2, wall: { sand: 2, inv: 1, perm: 0.6 }, ratio: [1, 2, 2], note: "Room temperature, not molten. Degas for bubble-free parts." },
 };
 
-// maxC = hottest material the mold survives; draft = recommended draft°; key = which wall table to use
 export const PROCESSES = {
   sand: { name: "Sand casting (greensand / petrobond)", maxC: 1700, twoPart: true, mold: false, splitPattern: true, draft: 1.5, key: "sand", undercutsOK: false,
     tip: "Pattern is rammed into sand in a two-part flask (cope + drag). Needs draft on vertical walls and no undercuts." },

@@ -1,4 +1,4 @@
-// Storage + export. Uses the desktop launcher API when present, else falls back to the browser.
+
 const H = { "X-Modeler": "1" };
 export const io = {
   desktop: false,
@@ -53,7 +53,7 @@ export const io = {
     }
     try { return JSON.parse(localStorage.getItem("dm.autosave")); } catch { return null; }
   },
-  // returns {path} on desktop, or triggers a download
+
   async exportFile(filename, data) {
     const blob = data instanceof Blob ? data : new Blob([data]);
     if (this.desktop) {
@@ -87,7 +87,6 @@ export const io = {
   },
 };
 
-// ---------- mesh writers ----------
 export function toOBJ(meshes, scale = 1) {
   let out = "# Velocity\n", base = 1;
   for (const m of meshes) {

@@ -1,4 +1,4 @@
-// Feature registry: defaults + property-panel layout for each feature type.
+
 import { METALS, PROCESSES, FURNACES } from "./castingdb.js";
 const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 

@@ -1,4 +1,4 @@
-// Tinker mode: Tinkercad-style shape modeling. Shapes live in a single "tinker" feature.
+
 import * as THREE from "../vendor/three.js";
 
 export const SHAPES = {
@@ -67,7 +67,6 @@ export function createTinker(A) {
     changed();
   }
 
-  // ---------- transforms ----------
   function leafBoxCenter(o) { return [o.x, o.y, o.z + o.h / 2]; }
   function translateNode(o, dx, dy, dz) {
     if (o.kind === "group") { o.tx = r2((o.tx || 0) + dx); o.ty = r2((o.ty || 0) + dy); o.tz = r2((o.tz || 0) + dz); }
@@ -86,7 +85,7 @@ export function createTinker(A) {
       o.rz = r2(((o.rz || 0) + deg) % 360);
     }
   }
-  // bake a group's transform into a child (rotation about pivot, then translate)
+
   function bake(child, g) {
     const rz = g.rz || 0, px = g.px || 0, py = g.py || 0, tx = g.tx || 0, ty = g.ty || 0, tz = g.tz || 0;
     if (child.kind === "group") {
@@ -112,7 +111,6 @@ export function createTinker(A) {
     return b;
   }
 
-  // ---------- commands ----------
   const cmd = {
     del() {
       if (!T.sel.length) return;
@@ -200,7 +198,6 @@ export function createTinker(A) {
     },
   };
 
-  // ---------- handles ----------
   function handles() {
     if (S.mode !== "tinker" || T.sel.length !== 1 || T.drag) { if (!T.drag) viewer.setHandles([]); return; }
     const o = node(T.sel[0]);
@@ -224,7 +221,6 @@ export function createTinker(A) {
     viewer.setHandles(list);
   }
 
-  // ---------- mouse ----------
   function captureDown(e) {
     if (S.mode !== "tinker") return false;
     const hid = T.sel.length === 1 ? viewer.hitHandle(e) : null;
@@ -351,7 +347,6 @@ export function createTinker(A) {
     handles();
   }
 
-  // ---------- UI ----------
   function ribbon(r) {
     const grp = (title, ...items) => h("div", { class: "grp" }, h("div", { class: "items" }, ...items), h("div", { class: "gt" }, title));
     const b = (icon, label, fn, opts = {}) => A.btn(icon, label, fn, opts);

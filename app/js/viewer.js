@@ -47,9 +47,9 @@ export class Viewer {
     this.axes = this.makeAxes();
     this.scene.add(this.axes);
 
-    this.bodies = new Map(); // id -> {mesh, lines, data}
+    this.bodies = new Map();
     this.hover = null;
-    this.pickMode = null; // null | 'edges' | 'faces' | 'face-plane' | 'measure' | 'sketch'
+    this.pickMode = null;
     this.pickedEdges = [];
     this.pickedFaces = [];
     this.selectedPart = null;
@@ -180,7 +180,6 @@ export class Viewer {
 
   setGridVisible(v) { this.gridVisible = v; if (this.grid) this.grid.visible = v; }
 
-  // ---------- bodies ----------
   setBodies(list, parts) {
     const seen = new Set();
     let order = 0;
@@ -231,7 +230,7 @@ export class Viewer {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.userData.bodyId = b.id;
     if (b.ghost) mesh.renderOrder = 2;
-    // vertex ranges per face
+
     const idx = b.triangles;
     const faceVerts = b.faces.map((f) => {
       let mn = Infinity, mx = -1;
@@ -245,7 +244,7 @@ export class Viewer {
     const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: !!b.ghost, opacity: b.ghost ? 0.5 : 1 }));
     lines.userData.bodyId = b.id;
     this.bodyGroup.add(mesh, lines);
-    // edge segments: meshEdges gives polylines per edge as point pairs
+
     return { data: b, mesh, lines, faceVerts };
   }
 
@@ -375,7 +374,6 @@ export class Viewer {
     return box;
   }
 
-  // ---------- camera ----------
   fit(animate = true) {
     let box = this.modelBox();
     if (box.isEmpty()) box = new THREE.Box3(new THREE.Vector3(-50, -50, 0), new THREE.Vector3(50, 50, 50));
@@ -427,7 +425,6 @@ export class Viewer {
     this.viewDir(n, y, new THREE.Vector3(...pl.o));
   }
 
-  // ---------- tinker helpers ----------
   setBodyMatrix(id, m) {
     const cur = this.bodies.get(id);
     if (!cur || !cur.mesh) return;
@@ -479,7 +476,6 @@ export class Viewer {
     return (b * ee - c * dd) / den;
   }
 
-  // ---------- sketches ----------
   setSketches(list, scale) {
     for (const ch of [...this.sketchGroup.children]) { this.sketchGroup.remove(ch); ch.geometry?.dispose(); ch.material?.dispose(); }
     const s = scale || 100;
@@ -541,7 +537,6 @@ export class Viewer {
     }
   }
 
-  // ---------- overlays (measure markers) ----------
   setMarkers(points, lines) {
     for (const ch of [...this.overlayGroup.children]) { this.overlayGroup.remove(ch); ch.geometry?.dispose(); ch.material?.dispose(); }
     const s = this.modelBox().isEmpty() ? 100 : this.modelBox().getSize(new THREE.Vector3()).length();
@@ -580,7 +575,6 @@ export class Viewer {
     }
   }
 
-  // ---------- picking ----------
   ndc(e) {
     const r = this.renderer.domElement.getBoundingClientRect();
     this.mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);

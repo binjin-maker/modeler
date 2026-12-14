@@ -20,7 +20,6 @@ var (
 	pMsgBox  = user32.NewProc("MessageBoxW")
 )
 
-// FOLDERID_Documents {FDD39AD0-238F-46AF-ADB4-6C85480369C7}
 var folderDocuments = syscall.GUID{Data1: 0xFDD39AD0, Data2: 0x238F, Data3: 0x46AF, Data4: [8]byte{0xAD, 0xB4, 0x6C, 0x85, 0x48, 0x03, 0x69, 0xC7}}
 
 func documentsDir() string {

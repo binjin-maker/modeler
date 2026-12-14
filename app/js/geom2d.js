@@ -1,4 +1,4 @@
-// Shared 2D sketch geometry. Used by the viewport (display) and the worker (solid building).
+
 export const SHAPE_KINDS = {
   rect: { label: "Rectangle", fields: ["x", "y", "w", "h", "r", "a"] },
   circle: { label: "Circle", fields: ["x", "y", "d"] },
@@ -40,7 +40,6 @@ function arcPts(cx, cy, r, a0, a1, seg) {
   return out;
 }
 
-// Closed outline as a list of points (for display / hit testing)
 export function outline(s) {
   switch (s.kind) {
     case "rect": {
@@ -83,7 +82,6 @@ export function outline(s) {
   return [];
 }
 
-// Snap/handle points for a shape
 export function keyPoints(s) {
   switch (s.kind) {
     case "rect": {

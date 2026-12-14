@@ -8,7 +8,6 @@ function init() {
   return ready;
 }
 
-// ---------- helpers ----------
 const V = {
   add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -104,7 +103,6 @@ function modelDiag(ctx) {
   return V.len(V.sub(mx, mn));
 }
 
-// ---------- boolean ops on bodies ----------
 function applyOp(ctx, fid, tool, op, target) {
   const bodies = ctx.bodies;
   if (op === "new" || (bodies.size === 0 && op === "add")) {
@@ -150,7 +148,6 @@ function targetBody(ctx, id) {
   return id;
 }
 
-// ---------- edge / face matching (survives parameter edits) ----------
 function edgeInfo(e) {
   const a = tup(e.startPoint), b = tup(e.endPoint), m = tup(e.pointAt(0.5));
   return { a, b, m };
@@ -203,7 +200,6 @@ function matchFaces(shape, picks) {
   return set;
 }
 
-// ---------- transforms ----------
 const tr = (s, v) => s.clone().translate(v);
 const ro = (s, ang, c, axis) => s.clone().rotate(ang, c, axis);
 const mi = (s, plane, origin) => s.clone().mirror(plane, origin);
@@ -245,7 +241,6 @@ function applyCopies(ctx, f, src, copies) {
   }
 }
 
-// ---------- features ----------
 const BUILDERS = {
   sketch() {},
   extrude(ctx, f) {
@@ -422,7 +417,6 @@ function roundEdges(ctx, f, kind) {
   }
 }
 
-// ---------- shared geometry helpers ----------
 const TOP_PLANE = () => new R.Plane([0, 0, 0], [1, 0, 0], [0, 0, 1]);
 function coneSolid(d1, d2, h, pos) {
   const r1 = Math.max(0, d1 / 2), r2 = Math.max(0, d2 / 2);
@@ -439,7 +433,6 @@ function rng(seed) {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-// Brute-force ray caster over a mesh (Möller–Trumbore)
 function rayCaster(m) {
   const V = m.vertices, T = m.triangles, n = T.length / 3;
   const tri = new Float64Array(n * 9);
@@ -484,7 +477,6 @@ function meshTriangles(m) {
   return out;
 }
 
-// ---------- casting ----------
 function analyzePart(shape, zpParam, autoParting) {
   const m = meshBody(shape);
   const bb = m.bbox, cast = rayCaster(m), tris = meshTriangles(m);
@@ -510,7 +502,6 @@ function analyzePart(shape, zpParam, autoParting) {
   const th = samples.map((s) => s.t).sort((a, b) => a - b);
   const pct = (q) => (th.length ? th[Math.min(th.length - 1, Math.floor(q * th.length))] : 0);
 
-  // parting plane = widest horizontal section
   let zp = zpParam;
   if (autoParting) {
     const bins = 24, ext = Array.from({ length: bins }, () => [Infinity, -Infinity, Infinity, -Infinity]);
@@ -547,14 +538,13 @@ function castingBuild(ctx, f) {
   const lowMelt = metal.pour < 500;
   const below = zp > bb.min[2] + 1e-3;
 
-  // --- sizing ---
   const g = 9810, cd = 0.8;
   const headMin = Math.max(25, 0.35 * H, p.head || 0);
   const zTop = Math.max(bb.max[2], zp) + headMin;
   const hEff = Math.max(10, zTop - zp);
   const feedsNeeded = metal.vshrink > 0.6;
   let riserD = clamp(5.6 * modulus, lowMelt ? 6 : 10, Math.max(12, 0.9 * Math.max(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1])));
-  // hot spots
+
   const Tmax = a.maxWall || 1;
   const feedDist = Math.max(4.5 * Tmax, 2.5 * riserD, 25);
   const risers = [];
@@ -591,7 +581,6 @@ function castingBuild(ctx, f) {
   const wg = clamp((ratio[2] * AchR) / nGates / tg, 3, Math.max(4, 0.8 * gateSpacing));
   const ventD = lowMelt ? 2.5 : 3.5;
 
-  // --- layout (runner along -Y side, center-fed) ---
   const zr0 = below ? zp - sr : zp, zr1 = below ? zp : zp + sr;
   const zg0 = below ? zp - tg : zp, zg1 = below ? zp : zp + tg;
   const zgc = (zg0 + zg1) / 2;
@@ -620,7 +609,7 @@ function castingBuild(ctx, f) {
   pieces.push(coneSolid(Dtop, Dtop * 2.6, cupH, [xs, ys, zTop]));
   pieces.push(cyl(Dtop * 2.6, zTop + cupH - 0.01, zTopAll, xs, ys));
   for (const r of risers) pieces.push(cyl(riserD, r.zs - 0.6, zTopAll, r.x, r.y));
-  // vents on high points not already covered by a riser
+
   const vents = [];
   if (p.vents !== false) {
     const pts = [];
@@ -655,7 +644,6 @@ function castingBuild(ctx, f) {
   const patVol = R.measureVolume(pattern);
   const pbb = bboxOf(pattern);
 
-  // --- molds ---
   let moldInfo = null;
   if (proc.mold && p.mold) {
     const wall = p.wall || 15;
@@ -683,7 +671,6 @@ function castingBuild(ctx, f) {
     ctx.bodies.set(f.id + "-cope", upper.translate([W + 20, 0, 0])); ctx.names.set(f.id + "-cope", "Pattern — cope half");
   }
 
-  // --- report ---
   const castVol = vol * k * k * k;
   const metals = Object.entries(METALS).map(([key, mt]) => {
     const why = [], risk = [];
@@ -714,7 +701,6 @@ function castingBuild(ctx, f) {
   };
 }
 
-// ---------- tinker scene ----------
 function ellipseDrawing(a, b) {
   if (Math.abs(a - b) < 1e-9) return R.drawCircle(a);
   return a > b ? R.drawEllipse(a, b) : R.drawEllipse(b, a).rotate(90, [0, 0]);
@@ -798,8 +784,7 @@ function tinkerBuild(ctx, f) {
 BUILDERS.casting = castingBuild;
 BUILDERS.tinker = tinkerBuild;
 
-// ---------- rebuild with prefix cache ----------
-let cache = []; // [{key, bodies: Map, tools: Map, status}]
+let cache = [];
 const importCache = new Map();
 
 async function prepImports(features) {
@@ -872,7 +857,6 @@ function hash(s) {
   return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
 }
 
-// ---------- meshing ----------
 const meshCache = new WeakMap();
 let quality = 1;
 
